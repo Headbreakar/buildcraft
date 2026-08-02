@@ -39,6 +39,17 @@ const socialIcons = [
 ];
 
 export default function Footer() {
+  const handleSmoothScroll = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    if (href.startsWith('#')) {
+      e.preventDefault();
+      const targetId = href.substring(1);
+      const elem = document.getElementById(targetId);
+      if (elem) {
+        elem.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+  };
+
   return (
     <Box
       component="footer"
@@ -156,6 +167,7 @@ export default function Footer() {
                   key={link.label}
                   component="a"
                   href={link.href}
+                  onClick={(e: React.MouseEvent<HTMLAnchorElement>) => handleSmoothScroll(e, link.href)}
                   sx={{
                     color: 'rgba(255, 255, 255, 0.7)',
                     textDecoration: 'none',
@@ -193,6 +205,7 @@ export default function Footer() {
                   key={link.label}
                   component="a"
                   href={link.href}
+                  onClick={(e: React.MouseEvent<HTMLAnchorElement>) => handleSmoothScroll(e, link.href)}
                   sx={{
                     color: 'rgba(255, 255, 255, 0.7)',
                     textDecoration: 'none',

@@ -18,6 +18,7 @@ import {
   useTheme,
 } from '@mui/material';
 import MenuOutlinedIcon from '@mui/icons-material/Menu';
+import CloseIcon from '@mui/icons-material/Close';
 import PhoneIcon from '@mui/icons-material/Phone';
 
 const navItems = [
@@ -47,6 +48,17 @@ export default function Navbar() {
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
+
+  const handleSmoothScroll = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    if (href.startsWith('#')) {
+      e.preventDefault();
+      const targetId = href.substring(1);
+      const elem = document.getElementById(targetId);
+      if (elem) {
+        elem.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+  };
 
   const handleDrawerToggle = () => {
     setMobileOpen((prevState) => !prevState);
@@ -116,6 +128,7 @@ export default function Navbar() {
                   key={item.label}
                   component="a"
                   href={item.href}
+                  onClick={(e: React.MouseEvent<HTMLAnchorElement>) => handleSmoothScroll(e, item.href)}
                   sx={{
                     color: item.active ? '#F5A623' : 'rgba(255, 255, 255, 0.85)',
                     textDecoration: 'none',
@@ -165,6 +178,9 @@ export default function Navbar() {
 
             <Button
               variant="contained"
+              component="a"
+              href="#contact"
+              onClick={(e: React.MouseEvent<HTMLAnchorElement>) => handleSmoothScroll(e, '#contact')}
               sx={{
                 backgroundColor: '#F5A623',
                 color: '#000',
@@ -199,7 +215,7 @@ export default function Navbar() {
         </Toolbar>
       </Container>
 
-      {/* Mobile Drawer */}
+      {/* Fullscreen / Full-width Mobile Drawer */}
       <Drawer
         anchor="right"
         open={mobileOpen}
@@ -208,42 +224,117 @@ export default function Navbar() {
         slotProps={{
           paper: {
             sx: {
-              width: 260,
-              backgroundColor: '#121418',
-              color: '#fff',
-              px: 2,
-              py: 3,
+              width: '100%',
+              maxWidth: '100vw',
+              height: '100vh',
+              backgroundColor: '#090a0c',
+              color: '#ffffff',
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              px: 3,
+              py: 5,
+              position: 'relative',
             },
           },
         }}
       >
-        <List>
-          {navItems.map((item) => (
-            <ListItem disablePadding key={item.label}>
-              <ListItemButton onClick={handleDrawerToggle} component="a" href={item.href}>
-                <ListItemText
-                  primary={item.label}
-                  slotProps={{
-                    primary: {
-                      sx: {
-                        color: item.active ? '#F5A623' : '#fff',
-                        fontWeight: item.active ? 700 : 500,
-                      },
-                    },
-                  }}
-                />
-              </ListItemButton>
-            </ListItem>
+        {/* Top-Right Close Button */}
+        <Box sx={{ position: 'absolute', top: 24, right: 24, zIndex: 10 }}>
+          <IconButton
+            onClick={handleDrawerToggle}
+            sx={{
+              color: '#ffffff',
+              transition: 'transform 0.3s ease, color 0.3s ease',
+              '&:hover': {
+                color: '#F5A623',
+                transform: 'rotate(90deg)',
+              },
+            }}
+          >
+            <CloseIcon sx={{ fontSize: 28 }} />
+          </IconButton>
+        </Box>
+
+        {/* Centered Navigation Links with Playfair Display & Staggered Animation */}
+        <Box
+          sx={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            flexGrow: 1,
+            gap: { xs: 3.5, sm: 4.5 },
+            width: '100%',
+            mt: 4,
+          }}
+        >
+          {navItems.map((item, index) => (
+            <Typography
+              key={item.label}
+              component="a"
+              href={item.href}
+              onClick={(e: React.MouseEvent<HTMLAnchorElement>) => {
+                handleDrawerToggle();
+                handleSmoothScroll(e, item.href);
+              }}
+              sx={{
+                color: item.active ? '#F5A623' : '#ffffff',
+                fontFamily: '"Playfair Display", var(--font-playfair), serif',
+                fontSize: { xs: '2rem', sm: '2.5rem' },
+                fontWeight: 700,
+                textDecoration: 'none',
+                textAlign: 'center',
+                letterSpacing: '-0.5px',
+                transition: 'all 0.3s cubic-bezier(0.25, 1, 0.5, 1)',
+                opacity: mobileOpen ? 1 : 0,
+                transform: mobileOpen ? 'translateY(0)' : 'translateY(20px)',
+                transitionDelay: `${index * 0.08}s`,
+                '&:hover': {
+                  color: '#F5A623',
+                  transform: 'translateY(-3px)',
+                },
+              }}
+            >
+              {item.label}
+            </Typography>
           ))}
-          <Box sx={{ mt: 3, pt: 2, borderTop: '1px solid rgba(255,255,255,0.1)' }}>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, color: 'rgba(255, 255, 255, 0.85)', mb: 2 }}>
-              <PhoneIcon sx={{ color: '#F5A623', fontSize: 18 }} />
-              <Typography variant="body2" sx={{ fontSize: '0.85rem' }}>
-                +1 (555) 234-5678
-              </Typography>
-            </Box>
-          </Box>
-        </List>
+
+          {/* Centered Get a Quote CTA Button */}
+          <Button
+            variant="contained"
+            component="a"
+            href="#contact"
+            onClick={(e: React.MouseEvent<HTMLAnchorElement>) => {
+              handleDrawerToggle();
+              handleSmoothScroll(e, '#contact');
+            }}
+            sx={{
+              mt: 2,
+              backgroundColor: '#F5A623',
+              color: '#000000',
+              fontWeight: 700,
+              fontSize: '1rem',
+              textTransform: 'none',
+              px: 4,
+              py: 1.5,
+              borderRadius: '8px',
+              boxShadow: '0px 6px 20px rgba(245, 166, 35, 0.35)',
+              fontFamily: '"Inter", sans-serif',
+              opacity: mobileOpen ? 1 : 0,
+              transform: mobileOpen ? 'translateY(0)' : 'translateY(20px)',
+              transitionDelay: `${navItems.length * 0.08}s`,
+              transition: 'all 0.4s cubic-bezier(0.25, 1, 0.5, 1)',
+              '&:hover': {
+                backgroundColor: '#e0951a',
+                transform: 'translateY(-2px)',
+              },
+            }}
+          >
+            Get a Quote
+          </Button>
+        </Box>
       </Drawer>
     </AppBar>
   );
